@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سایه‌بان هوشمند | Smart Awning Portal & Live Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1928;
+      --surface: #12263a;
+      --surface-2: #18324c;
+      --border: #24476b;
+      --teal: #14b8a6;
+      --teal-dark: #0d9488;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --green: #22c55e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top right, #163350 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.75;
+      padding-bottom: 4rem;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+    header {
+      background: linear-gradient(135deg, #0f2437 0%, #153450 100%);
+      border-bottom: 2px solid var(--teal);
+      padding: 2.5rem 0 2.2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .badge-top {
+      display: inline-block;
+      background: rgba(20, 184, 166, 0.16);
+      color: #5eead4;
+      border: 1px solid rgba(20, 184, 166, 0.4);
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      font-size: clamp(1.65rem, 3.5vw, 2.35rem);
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      color: #ffffff;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 780px;
+      margin-bottom: 1.5rem;
+    }
+    .dl-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.2rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.93rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+    .btn-primary {
+      background: var(--teal);
+      color: #042f2e;
+    }
+    .btn-primary:hover { background: #2dd4bf; transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--teal); background: #1e3d5c; }
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.3); }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--muted);
+    }
+    .status-pill.connected {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+    }
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 0.3rem;
+    }
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .stat-sub {
+      font-size: 0.82rem;
+      color: #5eead4;
+      margin-top: 0.25rem;
+    }
+
+    .visualizer-row {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 1.25rem;
+      align-items: stretch;
+      margin-bottom: 1.25rem;
+    }
+    @media (max-width: 760px) {
+      .visualizer-row { grid-template-columns: 1fr; }
+    }
+    .awning-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .controls-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .ctrl-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .ctrl-row label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-width: 110px;
+    }
+    input[type="number"], input[type="text"] {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.48rem 0.75rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    input[type="range"] {
+      flex: 1;
+      min-width: 140px;
+      accent-color: var(--teal);
+    }
+
+    .terminal {
+      background: #060e17;
+      border: 1px solid #1e3a5f;
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      height: 250px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-wrap;
+      margin-bottom: 0.75rem;
+    }
+    .term-input-bar {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .term-input-bar input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .steps-list {
+      display: grid;
+      gap: 1rem;
+    }
+    .step-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--teal);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+    }
+    .step-item h3 {
+      font-size: 1.06rem;
+      margin-bottom: 0.4rem;
+      color: #5eead4;
+    }
+    .step-item p, .step-item ul {
+      font-size: 0.95rem;
+      color: #dbeafe;
+    }
+    .step-item ul {
+      padding-right: 1.3rem;
+      margin-top: 0.4rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th {
+      background: var(--bg);
+      color: #5eead4;
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: none; }
+    code {
+      background: rgba(20, 184, 166, 0.14);
+      color: #5eead4;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86em;
+      direction: ltr;
+      display: inline-block;
+    }
+    .notice {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fde68a;
+      padding: 0.85rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 2.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <span class="badge-top">ARDUINO UNO R3 · PCA9685 · 4x MG90S · BH1750</span>
+      <h1>سایه‌بان هوشمند چهارپره (Smart Awning)</h1>
+      <p class="subtitle">
+        پرتال جامع راه‌اندازی، دانلود فایل‌های پروژه و <strong>داشبورد زنده مرورگر</strong> برای مشاهده لحظه‌ای شدت نور (Lux)، زاویه پره‌ها و ارسال فرمان با هر لپ‌تاپ.
+      </p>
+      <div class="dl-bar">
+        <a class="btn btn-primary" href="./downloads/Smart_Awning_Package.zip" download>
+          📦 دانلود پکیج کامل پروژه (ZIP - ویندوز و مک)
+        </a>
+        <a class="btn btn-secondary" href="./downloads/SmartAwning_Controller/SmartAwning_Controller.ino" download>
+          ⚡ دانلود کد آردوینو (.ino)
+        </a>
+        <a class="btn btn-secondary" href="./downloads/Smart_Awning_Monitor.py" download>
+          🐍 اسکریپت مانیتور زنده (.py)
+        </a>
+        <a class="btn btn-secondary" href="./downloads/CALIBRATION_AND_GUIDE.md" download>
+          📘 راهنما و اعداد کالیبراسیون
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- LIVE WEB SERIAL DASHBOARD -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>📡 داشبورد زنده مرورگر (بدون نیاز به نصب برنامه)</span>
+          <span id="connPill" class="status-pill"><span class="dot"></span><span id="connText">قطع (آماده اتصال)</span></span>
+        </div>
+        <div>
+          <button id="btnConnect" class="btn btn-primary" onclick="toggleSerial()">
+            🔌 اتصال مستقیم با کابل USB
+          </button>
+        </div>
+      </div>
+
+      <div id="browserWarn" class="notice" style="display:none;">
+        برای اتصال مستقیم بدون نصب برنامه، این لینک را روی لپ‌تاپ (ویندوز یا مک) با مرورگر <strong>Google Chrome</strong> یا <strong>Microsoft Edge</strong> باز کنید و کابل USB آردوینو را وصل نمایید.
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">شدت نور محیط (BH1750)</div>
+          <div class="stat-value mono" id="valLux">-- lx</div>
+          <div class="stat-sub" id="subLux">بازه هدف: ۲۵۰ تا ۳۵۰ لوکس</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">زاویه فیزیکی پره‌ها</div>
+          <div class="stat-value mono" id="valBlade">--°</div>
+          <div class="stat-sub" id="subBlade">۹۰° = افقی باز | ۰° = عمود بسته</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">حالت کنترلر</div>
+          <div class="stat-value mono" id="valMode">--</div>
+          <div class="stat-sub">گام حرکت خودکار: ۵ درجه / ۲ ثانیه</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">زاویه ۴ سروو (CH12..CH15)</div>
+          <div class="stat-value mono" style="font-size:1.12rem; padding-top:0.35rem;" id="valServos">M1:-- M2:-- M3:-- M4:--</div>
+          <div class="stat-sub">پالس ۵۰ هرتز PCA9685</div>
+        </div>
+      </div>
+
+      <div class="visualizer-row">
+        <div class="awning-preview">
+          <div style="font-size:0.82rem; color:var(--muted); margin-bottom:0.4rem;">نمای نیم‌رخ زنده ۴ پره</div>
+          <svg width="160" height="170" viewBox="0 0 160 170">
+            <!-- Frame -->
+            <rect x="74" y="10" width="6" height="150" rx="3" fill="#334155" />
+            <rect x="35" y="10" width="85" height="5" rx="2" fill="#475569" />
+            <rect x="35" y="155" width="85" height="5" rx="2" fill="#475569" />
+            <!-- 4 Blades pivoting around x=77 -->
+            <g id="svgBlade1" transform="translate(77, 36) rotate(0)">
+              <rect x="-3" y="-22" width="6" height="44" rx="2" fill="#14b8a6" />
+              <circle cx="0" cy="0" r="3.5" fill="#f8fafc" />
+            </g>
+            <g id="svgBlade2" transform="translate(77, 69) rotate(0)">
+              <rect x="-3" y="-22" width="6" height="44" rx="2" fill="#14b8a6" />
+              <circle cx="0" cy="0" r="3.5" fill="#f8fafc" />
+            </g>
+            <g id="svgBlade3" transform="translate(77, 102) rotate(0)">
+              <rect x="-3" y="-22" width="6" height="44" rx="2" fill="#14b8a6" />
+              <circle cx="0" cy="0" r="3.5" fill="#f8fafc" />
+            </g>
+            <g id="svgBlade4" transform="translate(77, 135) rotate(0)">
+              <rect x="-3" y="-22" width="6" height="44" rx="2" fill="#14b8a6" />
+              <circle cx="0" cy="0" r="3.5" fill="#f8fafc" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="controls-panel">
+          <div class="ctrl-buttons">
+            <button class="btn btn-primary ctrl-btn" disabled onclick="sendCmd('auto')">🤖 حالت هوشمند (AUTO)</button>
+            <button class="btn btn-secondary ctrl-btn" disabled onclick="sendCmd('open')">☀️ باز کامل (90°)</button>
+            <button class="btn btn-secondary ctrl-btn" disabled onclick="sendCmd('close')">🌑 بسته کامل (0°)</button>
+            <button class="btn btn-amber ctrl-btn" disabled onclick="sendCmd('info')">📋 جدول کالیبراسیون</button>
+            <button class="btn btn-danger ctrl-btn" disabled onclick="sendCmd('off')">⏹ خلاص موتورها (OFF)</button>
+          </div>
+
+          <div class="ctrl-row">
+            <label>زاویه دستی پره‌ها:</label>
+            <input type="range" id="degSlider" min="0" max="90" step="5" value="90" oninput="document.getElementById('degOut').textContent = this.value + '°'" />
+            <span id="degOut" class="mono" style="min-width:38px; font-weight:700;">90°</span>
+            <button class="btn btn-secondary ctrl-btn" disabled onclick="sendCmd('deg ' + document.getElementById('degSlider').value)">اعمال زاویه</button>
+          </div>
+
+          <div class="ctrl-row">
+            <label>بازه لوکس هدف:</label>
+            <input type="number" id="minLuxIn" class="mono" value="250" style="width:90px;" placeholder="حداقل" />
+            <span>تا</span>
+            <input type="number" id="maxLuxIn" class="mono" value="350" style="width:90px;" placeholder="حداکثر" />
+            <button class="btn btn-secondary ctrl-btn" disabled onclick="applyRange()">ثبت بازه لوکس</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="termBox" class="terminal mono">[Smart Awning Web Console - 9600 Baud]
+کابل USB آردوینو را به لپ‌تاپ وصل کنید و روی «اتصال مستقیم با کابل USB» کلیک کنید...
+</div>
+      <div class="term-input-bar">
+        <input type="text" id="customCmd" class="mono" placeholder="ارسال دستور مستقیم (مثلاً: auto یا deg 45 یا range 250 350)" onkeydown="if(event.key==='Enter') sendCustom()" />
+        <button class="btn btn-secondary ctrl-btn" disabled onclick="sendCustom()">ارسال دستور</button>
+        <button class="btn btn-secondary" onclick="clearLog()">پاک کردن صفحه</button>
+        <button class="btn btn-secondary" onclick="downloadLog()">💾 ذخیره لاگ (.txt)</button>
+      </div>
+    </section>
+
+    <!-- STEP BY STEP GUIDE FOR OTHER LAPTOPS -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">💻 راهنمای راه‌اندازی و خواندن دیتا با هر لپ‌تاپ دیگر</div>
+      </div>
+      <div class="steps-list">
+        <div class="step-item">
+          <h3>۱. اتصال برق و کابل دستگاه (مهم)</h3>
+          <p>
+            برنامه اصلی از قبل داخل حافظه برد <strong>Arduino UNO R3</strong> ریخته شده است؛ یعنی به محض اتصال برق، بدون نیاز به کامپایل یا آپلود مجدد کار می‌کند:
+          </p>
+          <ul>
+            <li><strong>آداپتور ۵ ولت ۴ آمپر</strong> موتورها (متصل به ترمینال سبز رنگ درایور <code>PCA9685</code>) را به برق بزنید تا سرووها تغذیه شوند.</li>
+            <li><strong>کابل USB آبی آردوینو</strong> را به لپ‌تاپ خود وصل کنید (هم منطق مدار را روشن می‌کند و هم دیتای زنده را به لپ‌تاپ می‌فرستد).</li>
+          </ul>
+        </div>
+
+        <div class="step-item">
+          <h3>۲. روش اول (فوری و بدون نصب هیچ برنامه‌ای — پیشنهادی)</h3>
+          <p>
+            همین صفحه وب را در مرورگر <strong>Google Chrome</strong> یا <strong>Microsoft Edge</strong> روی ویندوز، مک یا لینوکس باز کنید، بالای صفحه روی دکمه <strong>«🔌 اتصال مستقیم با کابل USB»</strong> بزنید و پورت <code>Arduino Uno</code> (یا <code>USB Serial / COMx</code>) را انتخاب کنید تا تمام دیتاهای زنده سنسور نور و موتورها نمایش داده شوند.
+          </p>
+        </div>
+
+        <div class="step-item">
+          <h3>۳. روش دوم (استفاده از نرم‌افزار Arduino IDE)</h3>
+          <ul>
+            <li>نرم‌افزار <strong>Arduino IDE</strong> را باز کنید، از منوی <code>Tools → Board</code> گزینه <strong>Arduino Uno</strong> و از <code>Tools → Port</code> پورت USB دستگاه را انتخاب کنید.</li>
+            <li>از بالا سمت راست روی آیکون ذره‌بین (<strong>Serial Monitor</strong>) کلیک کنید و سرعت را روی <strong><code>9600 baud</code></strong> (و حالت ارسال را روی <code>Newline</code>) قرار دهید تا لاگ زنده نمایش داده شود.</li>
+            <li>در صورت نیاز به ویرایش یا آپلود مجدد برنامه، فایل <code>SmartAwning_Controller.ino</code> را از دکمه بالای همین صفحه دانلود کرده و بدون نیاز به نصب هیچ کتابخانه اضافه‌ای <strong>Upload</strong> نمایید.</li>
+          </ul>
+        </div>
+
+        <div class="step-item">
+          <h3>۴. روش سوم (اسکریپت ترمینال آماده برای ویندوز و مک)</h3>
+          <p>
+            فایل <strong><code>Smart_Awning_Package.zip</code></strong> را از بالای صفحه دانلود و از حالت فشرده خارج کنید:
+            در ویندوز روی <code>Start_Monitor_Windows.bat</code> و در مک روی <code>Start_Monitor_Mac.command</code> دبل‌کلیک کنید تا لاگ زنده در ترمینال باز شود و همزمان در فایل <code>live_serial.log</code> ذخیره گردد.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMMANDS & CALIBRATION TABLES -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">⌨️ جدول دستورات سریال (Serial Monitor - 9600 Baud)</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>دستور</th>
+            <th>عملکرد</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>auto</code></td>
+            <td>فعال‌سازی حالت هوشمند خودکار بر اساس سنسور نور (پیش‌فرض هنگام روشن شدن دستگاه)</td>
+          </tr>
+          <tr>
+            <td><code>open</code></td>
+            <td>حالت دستی: باز شدن کامل هر ۴ پره به زاویه <code>90°</code> (افقی / موازی با زمین)</td>
+          </tr>
+          <tr>
+            <td><code>close</code></td>
+            <td>حالت دستی: بسته شدن کامل هر ۴ پره به زاویه <code>0°</code> (عمود بر زمین)</td>
+          </tr>
+          <tr>
+            <td><code>deg 45</code></td>
+            <td>حالت دستی: تنظیم پره‌ها روی هر زاویه فیزیکی دلخواه بین <code>0</code> تا <code>90</code> درجه</td>
+          </tr>
+          <tr>
+            <td><code>range 250 350</code></td>
+            <td>تغییر زنده بازه لوکس مطلوب (زیر حداقل: هر ۲ ثانیه <code>+5°</code> بازتر | بالای حداکثر: هر ۲ ثانیه <code>-5°</code> بسته‌تر)</td>
+          </tr>
+          <tr>
+            <td><code>off</code> یا <code>s</code></td>
+            <td>خلاص کردن فوری هر ۴ سروو موتور (قطع پالس PWM و برداشتن گشتاور از روی پره‌ها)</td>
+          </tr>
+          <tr>
+            <td><code>info</code></td>
+            <td>چاپ جدول کالیبراسیون ۴ موتور و تنظیمات فعلی در ترمینال</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">⚙️ جدول کالیبراسیون موتورها و نقشه اتصالات سخت‌افزاری</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>پره (از بالا به پایین)</th>
+              <th>نام موتور</th>
+              <th>کانال درایور PCA9685</th>
+              <th>عدد سروو در حالت کاملاً باز (۹۰° افقی)</th>
+              <th>عدد سروو در حالت کاملاً بسته (۰° عمود)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>پره اول (بالاترین)</td>
+              <td><code>M1</code></td>
+              <td><code>CH12</code></td>
+              <td class="mono"><strong>37</strong></td>
+              <td class="mono"><strong>132</strong></td>
+            </tr>
+            <tr>
+              <td>پره دوم</td>
+              <td><code>M2</code></td>
+              <td><code>CH13</code></td>
+              <td class="mono"><strong>20</strong></td>
+              <td class="mono"><strong>113</strong></td>
+            </tr>
+            <tr>
+              <td>پره سوم</td>
+              <td><code>M3</code></td>
+              <td><code>CH14</code></td>
+              <td class="mono"><strong>3</strong></td>
+              <td class="mono"><strong>97</strong></td>
+            </tr>
+            <tr>
+              <td>پره چهارم (پایین‌ترین)</td>
+              <td><code>M4</code></td>
+              <td><code>CH15</code></td>
+              <td class="mono"><strong>53</strong></td>
+              <td class="mono"><strong>150</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:1.35rem; overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>قطعه</th>
+              <th>آدرس I2C</th>
+              <th>اتصالات به Arduino UNO R3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>درایور ۱۶ کاناله سروو <strong>PCA9685</strong></td>
+              <td><code>0x40</code></td>
+              <td>منطق: <code>VCC → 5V</code> ، <code>GND → GND</code> ، <code>SDA → A4</code> ، <code>SCL → A5</code> | ترمینال موتور: آداپتور مجزا <code>5V / 4A</code></td>
+            </tr>
+            <tr>
+              <td>سنسور شدت نور <strong>BH1750</strong></td>
+              <td><code>0x23</code></td>
+              <td>مسیر مجزای ۳.۳ ولت امن: <code>VCC → 3.3V</code> ، <code>GND → GND</code> ، <code>ADD → GND</code> ، <code>SDA → A2</code> ، <code>SCL → A3</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      سایه‌بان هوشمند چهارپره (Smart Awning 40×40) · طراحی‌شده با Arduino UNO R3
+    </footer>
+  </main>
+
+  <script>
+    let port = null;
+    let reader = null;
+    let writer = null;
+    let keepReading = false;
+    let logLines = [];
+
+    if (!('serial' in navigator)) {
+      document.getElementById('browserWarn').style.display = 'block';
+    }
+
+    function setConnectedUI(connected) {
+      const pill = document.getElementById('connPill');
+      const text = document.getElementById('connText');
+      const btn = document.getElementById('btnConnect');
+      const ctrls = document.querySelectorAll('.ctrl-btn');
+
+      if (connected) {
+        pill.classList.add('connected');
+        text.textContent = 'متصل (در حال دریافت زنده)';
+        btn.textContent = '🔌 قطع اتصال USB';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-danger');
+        ctrls.forEach(b => b.disabled = false);
+      } else {
+        pill.classList.remove('connected');
+        text.textContent = 'قطع (آماده اتصال)';
+        btn.textContent = '🔌 اتصال مستقیم با کابل USB';
+        btn.classList.add('btn-primary');
+        btn.classList.remove('btn-danger');
+        ctrls.forEach(b => b.disabled = true);
+      }
+    }
+
+    function updateBladeVisualizer(deg) {
+      const rot = -Math.max(0, Math.min(90, deg));
+      [1, 2, 3, 4].forEach((n, idx) => {
+        const y = 36 + idx * 33;
+        const el = document.getElementById('svgBlade' + n);
+        if (el) el.setAttribute('transform', `translate(77, ${y}) rotate(${rot})`);
+      });
+    }
+
+    function parseTelemetryLine(line) {
+      const modeMatch = line.match(/^\[(AUTO|MANUAL|OFF)\]/);
+      if (modeMatch) {
+        document.getElementById('valMode').textContent = modeMatch[1];
+      }
+
+      const luxMatch = line.match(/Light:\s*([0-9.]+)\s*lx/);
+      if (luxMatch) {
+        const lx = parseFloat(luxMatch[1]);
+        document.getElementById('valLux').textContent = lx.toFixed(1) + ' lx';
+        const minL = parseFloat(document.getElementById('minLuxIn').value) || 250;
+        const maxL = parseFloat(document.getElementById('maxLuxIn').value) || 350;
+        const sub = document.getElementById('subLux');
+        if (lx < minL) {
+          sub.textContent = 'نور کم ← باز شدن پله‌ای (+۵°)';
+          sub.style.color = '#38bdf8';
+        } else if (lx > maxL) {
+          sub.textContent = 'نور شدید ← بسته شدن پله‌ای (-۵°)';
+          sub.style.color = '#fbbf24';
+        } else {
+          sub.textContent = 'درون بازه هدف ← زاویه ثابت (HOLD)';
+          sub.style.color = '#4ade80';
+        }
+      }
+
+      const bladeMatch = line.match(/Blade:\s*(\d+)(?:->(\d+))?\s*deg\s*\(([^)]+)\)/);
+      if (bladeMatch) {
+        const cur = parseInt(bladeMatch[1], 10);
+        const tgt = bladeMatch[2] ? ` → ${bladeMatch[2]}°` : '';
+        document.getElementById('valBlade').textContent = `${cur}°${tgt}`;
+        document.getElementById('subBlade').textContent = bladeMatch[3];
+        updateBladeVisualizer(cur);
+      }
+
+      const servoMatch = line.match(/M1:(\d+)\s+M2:(\d+)\s+M3:(\d+)\s+M4:(\d+)/);
+      if (servoMatch) {
+        document.getElementById('valServos').textContent =
+          `M1:${servoMatch[1]} M2:${servoMatch[2]} M3:${servoMatch[3]} M4:${servoMatch[4]}`;
+      }
+
+      const rangeMatch = line.match(/Lux Range:\s*([0-9.]+)\s*\.\.\s*([0-9.]+)/);
+      if (rangeMatch) {
+        document.getElementById('minLuxIn').value = rangeMatch[1];
+        document.getElementById('maxLuxIn').value = rangeMatch[2];
+      }
+    }
+
+    function appendLog(line) {
+      const box = document.getElementById('termBox');
+      const now = new Date().toLocaleTimeString('en-GB');
+      const entry = `[${now}] ${line}`;
+      logLines.push(entry);
+      if (logLines.length > 800) logLines.shift();
+      box.textContent = logLines.join('\n') + '\n';
+      box.scrollTop = box.scrollHeight;
+      parseTelemetryLine(line);
+    }
+
+    async function toggleSerial() {
+      if (port) {
+        await disconnectSerial();
+        return;
+      }
+      if (!('serial' in navigator)) {
+        alert('مرورگر فعلی از Web Serial پشتیبانی نمی‌کند. لطفاً این لینک را روی لپ‌تاپ با مرورگر Google Chrome یا Microsoft Edge باز کنید.');
+        return;
+      }
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 9600 });
+        setConnectedUI(true);
+        appendLog('=== Connected to Smart Awning over USB (9600 baud) ===');
+
+        const textEncoder = new TextEncoderStream();
+        textEncoder.readable.pipeTo(port.writable);
+        writer = textEncoder.writable.getWriter();
+
+        const textDecoder = new TextDecoderStream();
+        port.readable.pipeTo(textDecoder.writable);
+        reader = textDecoder.readable.getReader();
+
+        keepReading = true;
+        let buffer = '';
+        while (keepReading) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) {
+            buffer += value;
+            let lines = buffer.split('\n');
+            buffer = lines.pop();
+            for (const l of lines) {
+              const clean = l.replace(/\r/g, '').trim();
+              if (clean) appendLog(clean);
+            }
+          }
+        }
+      } catch (err) {
+        appendLog('[Connection Closed/Error]: ' + err.message);
+        await disconnectSerial();
+      }
+    }
+
+    async function disconnectSerial() {
+      keepReading = false;
+      try { if (reader) { await reader.cancel(); reader.releaseLock(); } } catch (e) {}
+      try { if (writer) { await writer.close(); writer.releaseLock(); } } catch (e) {}
+      try { if (port) { await port.close(); } } catch (e) {}
+      reader = null;
+      writer = null;
+      port = null;
+      setConnectedUI(false);
+    }
+
+    async function sendCmd(cmd) {
+      if (!writer) return;
+      await writer.write(cmd + '\n');
+      appendLog('>> SENT: ' + cmd);
+    }
+
+    function sendCustom() {
+      const inp = document.getElementById('customCmd');
+      const v = inp.value.trim();
+      if (v) {
+        sendCmd(v);
+        inp.value = '';
+      }
+    }
+
+    function applyRange() {
+      const mn = document.getElementById('minLuxIn').value.trim();
+      const mx = document.getElementById('maxLuxIn').value.trim();
+      if (mn && mx) sendCmd(`range ${mn} ${mx}`);
+    }
+
+    function clearLog() {
+      logLines = [];
+      document.getElementById('termBox').textContent = '';
+    }
+
+    function downloadLog() {
+      const blob = new Blob([logLines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'smart_awning_log.txt';
+      a.click();
+    }
+  </script>
+</body>
+</html>
